@@ -4,12 +4,14 @@ import lombok.Data;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class ApiError {
     private LocalDateTime timeStamp;
     private String error;
     private HttpStatus statusCode;
+    private List<String> subErrors;
 
     public ApiError() {
         this.timeStamp = LocalDateTime.now();
@@ -19,5 +21,10 @@ public class ApiError {
         this();
         this.error = error;
         this.statusCode = statusCode;
+    }
+
+    public ApiError(String error, HttpStatus statusCode, List<String> subErrors) {
+        this(error, statusCode);
+        this.subErrors = subErrors;
     }
 }
