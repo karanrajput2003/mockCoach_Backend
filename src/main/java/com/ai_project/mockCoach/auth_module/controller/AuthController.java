@@ -24,11 +24,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import java.time.Duration;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/auth")
+@Tag(name = "Authentication", description = "Sign up, sign in, token refresh and current user")
 public class AuthController {
 
     private static final String REFRESH_COOKIE = "refreshToken";
@@ -43,24 +49,29 @@ public class AuthController {
     @Value("${app.cookie.same-site:Lax}")
     private String cookieSameSite;
 
+    @Operation(summary = "Create a new account")
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<UserDto>> signUp(@Valid @RequestBody SignUpDto signUpDto) {
         UserDto createdUser = authService.signUp(signUpDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(createdUser));
     }
 
+    @Operation(summary = "Sign in",
+            description = "Returns the access token in the body and sets the refresh token as an HttpOnly cookie.")
     @PostMapping("/signin")
     public ResponseEntity<ApiResponse<SignInResponseDto>> signIn(@Valid @RequestBody SignInDto signInDto) {
         return tokenResponse(authService.signIn(signInDto));
     }
 
     /** Issues a new access token (and rotates the refresh token) using the HttpOnly refresh cookie. */
+    @Operation(summary = "Get a new access token using the refresh cookie")
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<SignInResponseDto>> refresh(
             @CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken) {
         return tokenResponse(authService.refresh(refreshToken));
     }
 
+    @Operation(summary = "Clear the refresh cookie")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent()
@@ -68,7 +79,18 @@ public class AuthController {
                 .build();
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword() {
+        return ResponseEntity.ok("Password Changes Successfully");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword() {
+        return ResponseEntity.ok("Reset Password Successfully");
+    }
+
     /** Protected endpoint - handy to verify that a token works. */
+    @Operation(summary = "Get the signed-in user", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserDto>> me(@AuthenticationPrincipal UserEntity user) {
         return ResponseEntity.ok(ApiResponse.success(authService.toUserDto(user)));
