@@ -13,3 +13,13 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  security:
+    user:
+      name: admin
+      password: Kar@2003
+
+server:
+  port: 8181
+
+jwt:
+  secretKey: enjfjekjfjkenkj3nnkjgnkjrkjnkj4n3nkj2nfjfkdfjdfnkslfkpsekj
