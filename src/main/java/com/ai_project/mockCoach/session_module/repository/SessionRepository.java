@@ -33,4 +33,9 @@ public interface SessionRepository
             Long userId,
             SessionStatus status
     );
+
+    Optional<SessionEntity> findByIdAndUserEntity_Email(
+            UUID sessionId,
+            String email
+    );
 }

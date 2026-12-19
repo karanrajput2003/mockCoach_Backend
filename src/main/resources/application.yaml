@@ -1,11 +1,13 @@
 spring:
   application:
     name: mockCoach
+
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/postgres}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:Kar@2003}          # required - no default on purpose
+    url: jdbc:postgresql://localhost:5432/mockcoach
+    username: mockcoach
+    password: mockcoach123
     driver-class-name: org.postgresql.Driver
+
   jpa:
     open-in-view: false
     hibernate:
@@ -14,9 +16,40 @@ spring:
     properties:
       hibernate:
         format_sql: true
+      jdbc:
+        time_zone: Asia/Kolkata
+
   output:
     ansi:
       enabled: ALWAYS
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:AQ.Ab8RN6J4Ei5NDs6y9d1yH_-TAvgmHdWtQfQ1v-yYITjzFFF02g}
+
+        chat:
+          model: gemini-3.5-flash
+          temperature: 0.4
+
+        embedding:
+          api-key: ${GEMINI_API_KEY:AQ.Ab8RN6J4Ei5NDs6y9d1yH_-TAvgmHdWtQfQ1v-yYITjzFFF02g}
+          text:
+            options:
+              model: gemini-embedding-001
+              dimensions: 1536
+              task-type: RETRIEVAL_DOCUMENT
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        initialize-schema: true
 
 server:
   port: ${SERVER_PORT:8181}
@@ -29,9 +62,22 @@ jwt:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}   # comma-separated list
+
   cookie:
     secure: ${COOKIE_SECURE:true}
     same-site: ${COOKIE_SAME_SITE:Lax}   # use None (with secure=true) if the frontend is on a different site
+
+  storage:
+    minio:
+      endpoint: http://localhost:9000
+      access-key: mockcoach_admin
+      secret-key: mockcoach_minio_password
+      bucket: mockcoach-documents
+
+  documents:
+    max-file-size: 5242880
+    chunk-size: 800
+    chunk-overlap: 120
 
 springdoc:
   api-docs:
