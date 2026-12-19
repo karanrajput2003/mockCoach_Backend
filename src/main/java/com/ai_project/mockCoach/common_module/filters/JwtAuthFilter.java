@@ -1,6 +1,6 @@
 package com.ai_project.mockCoach.common_module.filters;
 
-import com.ai_project.mockCoach.auth_module.entities.UserEntity;
+import com.ai_project.mockCoach.auth_module.entity.UserEntity;
 import com.ai_project.mockCoach.auth_module.service.CustomUserDetailsService;
 import com.ai_project.mockCoach.common_module.service.JwtService;
 import jakarta.servlet.FilterChain;

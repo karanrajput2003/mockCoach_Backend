@@ -1,6 +1,6 @@
 package com.ai_project.mockCoach.common_module.service;
 
-import com.ai_project.mockCoach.auth_module.entities.UserEntity;
+import com.ai_project.mockCoach.auth_module.entity.UserEntity;
 import com.ai_project.mockCoach.common_module.config.JwtProperties;
 import com.ai_project.mockCoach.common_module.exception.InvalidTokenException;
 import org.junit.jupiter.api.Test;

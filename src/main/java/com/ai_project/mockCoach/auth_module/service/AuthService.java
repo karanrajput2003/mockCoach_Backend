@@ -3,7 +3,8 @@ package com.ai_project.mockCoach.auth_module.service;
 import com.ai_project.mockCoach.auth_module.dto.SignInDto;
 import com.ai_project.mockCoach.auth_module.dto.SignUpDto;
 import com.ai_project.mockCoach.auth_module.dto.UserDto;
-import com.ai_project.mockCoach.auth_module.entities.UserEntity;
+import com.ai_project.mockCoach.auth_module.entity.UserEntity;
+import com.ai_project.mockCoach.auth_module.mapper.UserMapper;
 import com.ai_project.mockCoach.auth_module.repository.UserRepository;
 import com.ai_project.mockCoach.common_module.exception.DuplicateResourceException;
 import com.ai_project.mockCoach.common_module.exception.InvalidTokenException;
@@ -28,6 +29,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final UserMapper userMapper;
 
     @Transactional
     public UserDto signUp(SignUpDto signUpDto) {
@@ -37,14 +39,16 @@ public class AuthService {
             throw new DuplicateResourceException("User with email " + email + " already exists");
         }
 
-        UserEntity user = new UserEntity();
-        user.setEmail(email);
-        user.setName(signUpDto.getName().trim());
+        UserEntity user = userMapper.toEntity(signUpDto);
         // Never store the raw password - only the BCrypt hash.
         user.setPassword(passwordEncoder.encode(signUpDto.getPassword()));
 
         try {
-            return toUserDto(userRepository.saveAndFlush(user));
+            UserEntity savedUser = userRepository.save(user);
+
+            // Convert Entity to Response DTO
+            return userMapper.toDto(savedUser);
+//            return toUserDto(userRepository.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {
             // Two simultaneous sign-ups with the same email: the DB unique constraint wins.
             throw new DuplicateResourceException("User with email " + email + " already exists");

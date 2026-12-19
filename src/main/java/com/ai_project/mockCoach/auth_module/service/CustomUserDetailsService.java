@@ -1,6 +1,6 @@
 package com.ai_project.mockCoach.auth_module.service;
 
-import com.ai_project.mockCoach.auth_module.entities.UserEntity;
+import com.ai_project.mockCoach.auth_module.entity.UserEntity;
 import com.ai_project.mockCoach.auth_module.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;

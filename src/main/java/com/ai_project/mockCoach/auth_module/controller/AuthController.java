@@ -4,9 +4,10 @@ import com.ai_project.mockCoach.auth_module.dto.SignInDto;
 import com.ai_project.mockCoach.auth_module.dto.SignInResponseDto;
 import com.ai_project.mockCoach.auth_module.dto.SignUpDto;
 import com.ai_project.mockCoach.auth_module.dto.UserDto;
-import com.ai_project.mockCoach.auth_module.entities.UserEntity;
+import com.ai_project.mockCoach.auth_module.entity.UserEntity;
 import com.ai_project.mockCoach.auth_module.service.AuthService;
 import com.ai_project.mockCoach.auth_module.service.AuthTokens;
+import com.ai_project.mockCoach.auth_module.util.AuthUtil;
 import com.ai_project.mockCoach.common_module.advice.ApiResponse;
 import com.ai_project.mockCoach.common_module.config.JwtProperties;
 import jakarta.validation.Valid;
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -89,12 +89,6 @@ public class AuthController {
         return ResponseEntity.ok("Reset Password Successfully");
     }
 
-    /** Protected endpoint - handy to verify that a token works. */
-    @Operation(summary = "Get the signed-in user", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserDto>> me(@AuthenticationPrincipal UserEntity user) {
-        return ResponseEntity.ok(ApiResponse.success(authService.toUserDto(user)));
-    }
 
     private ResponseEntity<ApiResponse<SignInResponseDto>> tokenResponse(AuthTokens tokens) {
         ResponseCookie cookie = refreshCookie(tokens.refreshToken(), jwtProperties.refreshTokenExpiration());
